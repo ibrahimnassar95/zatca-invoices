@@ -21,7 +21,8 @@ function tlv(tag,val){const v=new TextEncoder().encode(String(val));if(v.length>
 function zatcaPayload(inv){
   const c=calc(inv);
   const ts=new Date(inv.date).toISOString().replace(/\.\d{3}Z$/,'Z');
-  const bytes=[].concat(tlv(1,S.name),tlv(2,S.vatno),tlv(3,ts),tlv(4,c.total.toFixed(2)),tlv(5,c.vat.toFixed(2)));
+  const SL=inv.seller||S;
+  const bytes=[].concat(tlv(1,SL.name),tlv(2,SL.vatno),tlv(3,ts),tlv(4,c.total.toFixed(2)),tlv(5,c.vat.toFixed(2)));
   let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
   return btoa(bin);
 }

@@ -43,14 +43,14 @@ addEventListener('popstate',()=>{view=(history.state&&history.state.v)||'home';i
 function back(){if(history.state&&history.length>1)history.back();else{view='home';render()}}
 function render(){({home:vHome,form:vForm,prev:vPrev,settings:vSettings,about:vAbout}[view]||vHome)($('#app'))}
 const topbar=(t,b)=>`<div class="top">${b?`<button class="ib" id="bk" aria-label="رجوع">→</button>`:''}<h1>${t}</h1></div>`;
-const ABOUT='هذا التطبيق يصدر فواتير ضريبية بمحتوى يتوافق مع متطلبات المرحلة الأولى (مرحلة الإصدار) من نظام الفوترة الإلكترونية في المملكة العربية السعودية، مع رمز QR بصيغة TLV المعتمدة. التطبيق غير مرتبط بمنصة «فاتورة» التابعة لهيئة الزكاة والضريبة والجمارك، ولا يصدر ختماً تشفيرياً ولا يرسل الفواتير للهيئة، ولذلك لا يُعد متوافقاً مع المرحلة الثانية (الربط والتكامل). الفاتورة الضريبية تصدر فقط من منشأة مسجلة في ضريبة القيمة المضافة. تأكد من متطلبات منشأتك من الهيئة.';
+const ABOUT='هذا التطبيق أداة لإعداد مسودات فواتير PDF برمز QR بصيغة TLV. هو غير مرتبط بمنصة «فاتورة» ولا بهيئة الزكاة والضريبة والجمارك، ولا يصدر ختماً تشفيرياً ولا يرسل الفواتير للهيئة، ولا يضمن التوافق مع أي مرحلة من مراحل الفوترة الإلكترونية. كل ما يُصدَّر يظهر بعلامة «مسودة / للتجربة فقط» إلى أن تؤكد في الإعدادات أنك منشأة مسجلة ومخوّلة بإصدار الفواتير الإلكترونية، وأنت المسؤول عن صحة البيانات ونسبة الضريبة المناسبة لتوريدك. راجع متطلبات منشأتك لدى الهيئة.';
 
 /* ---------- home ---------- */
 function vHome(a){
   const ok=S.name&&validVat(S.vatno);
   a.innerHTML=`<div class="top"><h1>فواتيري</h1><button class="ib" id="st" aria-label="الإعدادات">⚙︎</button></div>
   ${ok?'':`<div class="card" style="border-color:#4a3d16"><b style="color:var(--gold2)">ابدأ ببيانات منشأتك</b><div class="note">لإصدار فاتورة ضريبية أضف اسم المنشأة والرقم الضريبي (15 رقماً) من الإعدادات.</div><button class="btn sec" id="st2">إعدادات المنشأة</button></div>`}
-  <div class="hero"><b>فاتورة ضريبية برمز QR</b><small>أنشئ فاتورة بالضريبة 15% مع رمز QR بصيغة TLV (المرحلة الأولى)، وشاركها PDF على واتساب.</small></div>
+  <div class="hero"><b>مسودة فاتورة برمز QR</b><small>أنشئ مسودة فاتورة مع رمز QR بصيغة TLV وشاركها PDF. تظهر بعلامة «مسودة / للتجربة فقط» ما لم تؤكد في الإعدادات أنك منشأة مسجلة ومخوّلة بإصدار الفواتير الإلكترونية.</small></div>
   <button class="btn" id="nq">+ فاتورة جديدة</button>
   <h2>الفواتير ${I.length?`(${I.length})`:''}</h2>
   ${I.length?I.map(v=>{const c=calc(v);return `<div class="q" data-id="${v.id}"><div><div class="no">${esc(v.no)}</div><div class="cl">${esc(v.client||'عميل نقدي')}</div><div class="meta">${v.type==='std'?'فاتورة ضريبية':'فاتورة مبسطة'} • ${fdate(v.date)}</div></div><div class="amt">${fmt(c.total)} ${SAR}</div></div>`}).join(''):`<div class="empty">ما فيه فواتير بعد.<br>اضغط «فاتورة جديدة» وابدأ.</div>`}
@@ -129,6 +129,7 @@ let pages=[],pg=0;
 async function vPrev(a){
   const v=cur,c=calc(v),b64=zatcaPayload(v);
   a.innerHTML=`${topbar(esc(v.no),1)}
+  ${S.regOk?'':'<div class="warn" style="margin:8px 0"><b>مسودة / للتجربة فقط.</b> هذا الملف ليس فاتورة ضريبية صادرة. لإزالة العلامة أكّد في «بيانات المنشأة» أنك منشأة مسجلة ومخوّلة بإصدار الفواتير الإلكترونية.</div>'}
   <div class="prev" id="pv"><div class="empty" style="color:#999">جاري تجهيز الفاتورة…</div></div><div class="pager" id="pgr"></div>
   <div class="card"><div class="row"><span>الإجمالي قبل الضريبة</span><span>${fmt(c.taxable)} ${SAR}</span></div><div class="row"><span>ضريبة القيمة المضافة ${v.vatRate}%</span><span>${fmt(c.vat)} ${SAR}</span></div><div class="row tot"><span>الإجمالي</span><span>${fmt(c.total)} ${SAR}</span></div>
   <div class="note" style="margin-top:10px">بيانات رمز QR (Base64 TLV):</div><div class="qrtxt">${esc(b64)}</div></div>
@@ -153,7 +154,7 @@ function showPage(){
 }
 function openPdf(blob,name){const u=URL.createObjectURL(blob);const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download=name+'.pdf';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function waText(v){
-  const c=calc(v),s=v.seller||S;let t=`*${v.type==='std'?'فاتورة ضريبية':'فاتورة ضريبية مبسطة'} ${v.no}*\n${s.name}\nالرقم الضريبي: ${s.vatno}\nالتاريخ: ${fdate(v.date)}\n`;
+  const c=calc(v),s=v.seller||S;let t=(S.regOk?'':'⚠️ مسودة / للتجربة فقط - ليست فاتورة ضريبية صادرة\n\n')+`*${v.type==='std'?'فاتورة ضريبية':'فاتورة ضريبية مبسطة'} ${v.no}*\n${s.name}\nالرقم الضريبي: ${s.vatno}\nالتاريخ: ${fdate(v.date)}\n`;
   if(v.client)t+=`العميل: ${v.client}\n`;
   t+='\n'+v.lines.map((l,i)=>`${i+1}. ${l.d}: ${l.q} × ${fmt(l.p)} = ${fmt(c.L[i].taxable)}`).join('\n');
   t+=`\n\nالإجمالي قبل الضريبة: ${fmt(c.taxable)} ${SAR}\nالضريبة ${v.vatRate}%: ${fmt(c.vat)} ${SAR}\n*الإجمالي: ${fmt(c.total)} ${SAR}*`;
@@ -174,7 +175,7 @@ async function renderInvoice(v){
   const COL=hasDisc?{q:Lm+590,p:Lm+495,d:Lm+395,t:Lm+295,v:Lm+190,s:Lm+80}:{q:Lm+520,p:Lm+410,d:null,t:Lm+300,v:Lm+190,s:Lm+80};
   const descR=R-60,descL=(COL.q+48);
   const descW=descR-descL-8;
-  const title=v.type==='std'?'فاتورة ضريبية':'فاتورة ضريبية مبسطة',en=v.type==='std'?'Tax Invoice':'Simplified Tax Invoice';
+  const title=S.regOk?(v.type==='std'?'فاتورة ضريبية':'فاتورة ضريبية مبسطة'):'مسودة فاتورة (للتجربة)',en=S.regOk?(v.type==='std'?'Tax Invoice':'Simplified Tax Invoice'):'Draft Invoice (demo)';
   function head(){
     const hy=y+40;
     rr(M,y,W-2*M,58,10,'#14120c');
@@ -213,8 +214,8 @@ async function renderInvoice(v){
     }
     head();
   }
-  function footer(){const pn=out.length+1;x.fillStyle='#e6e1d2';x.fillRect(M,H-84,W-2*M,2);T(`${s.name}  •  الرقم الضريبي ${s.vatno}`,21,H-44,{c:'#8a8573'});T('صفحة '+pn,21,H-44,{c:'#8a8573',x:Lm,al:'left'})}
-  function push(){footer();out.push({cv})}
+  function footer(){const pn=out.length+1;x.fillStyle='#e6e1d2';x.fillRect(M,H-84,W-2*M,2);T(`${s.name}  •  الرقم الضريبي ${s.vatno}`,21,H-44,{c:'#8a8573'});T('صفحة '+pn,21,H-44,{c:'#8a8573',x:Lm,al:'left'});if(!S.regOk){const miss=[!s.cr&&'السجل التجاري',!s.addr&&'العنوان',!s.logo&&'الشعار'].filter(Boolean);T('مسودة: بيانات المنشأة غير مؤكدة'+(miss.length?' · غير مُدخل: '+miss.join('، '):''),18,H-16,{c:'#b91c1c'})}}
+  function push(){footer();if(!S.regOk){x.save();x.translate(W/2,H/2);x.rotate(-0.62);x.textAlign='center';x.fillStyle='rgba(200,30,30,0.17)';x.font='800 150px '+FONT;x.fillText('مسودة',0,-30);x.font='800 70px '+FONT;x.fillText('للتجربة فقط · DRAFT / DEMO',0,70);x.restore();x.fillStyle='#b91c1c';x.fillRect(0,0,W,40);x.fillStyle='#fff';x.font='700 22px '+FONT;x.textAlign='center';x.fillText('مسودة / للتجربة فقط · ليست فاتورة ضريبية صادرة',W/2,28);x.textAlign='start'}out.push({cv})}
   newPage(true);
   v.lines.forEach((l,i)=>{
     const ds=wrap(l.d,25,descW,500),rh=Math.max(64,ds.length*34+28);
@@ -254,7 +255,7 @@ async function renderInvoice(v){
   x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect(qx+k*qs,qy+r*qs,qs,qs);
   // QR scale up for scan reliability: redraw bigger copy next to caption
   T('رمز الاستجابة السريعة (QR)',22,qy+40,{c:'#444',w:700,x:qx+qsz+34,al:'left',dir:'rtl'});
-  T('بصيغة TLV (المرحلة الأولى)',20,qy+74,{c:'#8a8573',x:qx+qsz+34,al:'left'});
+  T('بصيغة TLV (بدون ختم تشفيري)',20,qy+74,{c:'#8a8573',x:qx+qsz+34,al:'left'});
   // terms
   if(tl.length){let ty=qy+30;T('الشروط',21,ty,{c:'#8a8573',w:700});tl.forEach(t=>{ty+=32;T(t,22,ty,{c:'#444'})})}
   y=qy+qsz+50;
@@ -297,13 +298,14 @@ function vSettings(a){
   <label>نسبة الضريبة الافتراضية</label><select id="sr"><option value="15" ${+S.vatRate===15?'selected':''}>15%</option><option value="0" ${+S.vatRate===0?'selected':''}>0%</option></select>
   <label>ملاحظات افتراضية (اختياري)</label><textarea id="sno">${esc(S.notes)}</textarea>
   <label>الشروط (تظهر أسفل الفاتورة)</label><textarea id="stt">${esc(S.terms)}</textarea></div>
-  <div class="warn">الفاتورة الضريبية تصدر فقط من منشأة مسجلة في ضريبة القيمة المضافة. تأكد أن الرقم الضريبي الذي تكتبه رقمك الحقيقي.</div>
+  <div class="card"><label style="display:flex;gap:10px;align-items:flex-start;line-height:1.7"><input type="checkbox" id="rg" ${S.regOk?'checked':''} style="width:22px;height:22px;flex:none;margin-top:3px"><span>أقرّ بأنني منشأة مسجلة في ضريبة القيمة المضافة ومخوّلة بإصدار الفواتير الإلكترونية، وأن بياناتي ونسبة الضريبة صحيحة. (بدون هذا الإقرار تظهر على كل PDF علامة «مسودة / للتجربة فقط».)</span></label></div>
+  <div class="warn">الرقم الضريبي المكتوب بصيغة صحيحة لا يثبت أنك مخوّل بإصدار الفواتير الإلكترونية. نسبة الضريبة (15% أو 0% أو غيرها) تختلف حسب نوع التوريد، وتحديدها مسؤوليتك. التطبيق لا يتحقق من ذلك.</div>
   <button class="btn" id="sv2" type="button">حفظ</button>
   <div class="about">${esc(ABOUT)}</div>`;
   $('#bk').onclick=back;
   $('#lg').onclick=()=>$('#lf').click();
   const lr=$('#lr');if(lr)lr.onclick=()=>{S.logo='';save();vSettings(a)};
-  const rd=()=>{S.name=$('#sn').value.trim();S.vatno=$('#sv').value.replace(/\D/g,'');S.cr=$('#sc').value.trim();S.addr=$('#sa').value.trim();S.phone=$('#sp').value.trim();S.prefix=$('#pf').value.trim();S.next=Math.max(1,parseInt($('#nx').value)||1);S.vatRate=+$('#sr').value;S.notes=$('#sno').value.trim();S.terms=$('#stt').value.trim()};
+  const rd=()=>{S.name=$('#sn').value.trim();S.vatno=$('#sv').value.replace(/\D/g,'');S.cr=$('#sc').value.trim();S.addr=$('#sa').value.trim();S.phone=$('#sp').value.trim();S.prefix=$('#pf').value.trim();S.next=Math.max(1,parseInt($('#nx').value)||1);S.vatRate=+$('#sr').value;S.notes=$('#sno').value.trim();S.terms=$('#stt').value.trim();S.regOk=!!$('#rg').checked};
   $('#lf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);rd();S.logo=c.toDataURL('image/png');URL.revokeObjectURL(u);if(!store.set('inv_settings',S)){toast('الصورة كبيرة');S.logo=''}vSettings(a)};im.onerror=()=>toast('تعذر قراءة الصورة');im.src=u};
   $('#sv2').onclick=()=>{rd();if(!S.name){toast('اكتب اسم المنشأة');return}if(!validVat(S.vatno)){toast('الرقم الضريبي لازم يكون 15 رقماً يبدأ وينتهي بالرقم 3');return}save();toast('تم الحفظ ✓');setTimeout(()=>{view='home';render()},500)};
 }

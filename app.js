@@ -50,7 +50,7 @@ function vHome(a){
   const ok=S.name&&validVat(S.vatno);
   a.innerHTML=`<div class="top"><h1>فواتيري</h1><button class="ib" id="st" aria-label="الإعدادات">⚙︎</button></div>
   ${ok?'':`<div class="card" style="border-color:#4a3d16"><b style="color:var(--gold2)">ابدأ ببيانات منشأتك</b><div class="note">لإصدار فاتورة ضريبية أضف اسم المنشأة والرقم الضريبي (15 رقماً) من الإعدادات.</div><button class="btn sec" id="st2">إعدادات المنشأة</button></div>`}
-  <div class="hero"><b>فاتورة ضريبية برمز QR</b><small>أنشئ فاتورة بالضريبة 15% مع رمز QR بصيغة هيئة الزكاة والضريبة والجمارك، وشاركها PDF على واتساب.</small></div>
+  <div class="hero"><b>فاتورة ضريبية برمز QR</b><small>أنشئ فاتورة بالضريبة 15% مع رمز QR بصيغة TLV (المرحلة الأولى)، وشاركها PDF على واتساب.</small></div>
   <button class="btn" id="nq">+ فاتورة جديدة</button>
   <h2>الفواتير ${I.length?`(${I.length})`:''}</h2>
   ${I.length?I.map(v=>{const c=calc(v);return `<div class="q" data-id="${v.id}"><div><div class="no">${esc(v.no)}</div><div class="cl">${esc(v.client||'عميل نقدي')}</div><div class="meta">${v.type==='std'?'فاتورة ضريبية':'فاتورة مبسطة'} • ${fdate(v.date)}</div></div><div class="amt">${fmt(c.total)} ${SAR}</div></div>`}).join(''):`<div class="empty">ما فيه فواتير بعد.<br>اضغط «فاتورة جديدة» وابدأ.</div>`}

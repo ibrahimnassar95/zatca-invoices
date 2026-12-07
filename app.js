@@ -180,7 +180,7 @@ async function renderInvoice(v){
     rr(M,y,W-2*M,58,10,'#14120c');
     T('#',22,hy,{c:'#f7d774',w:700,x:R-16});T('البند',22,hy,{c:'#f7d774',w:700,x:R-60});
     const h=(t,k)=>COL[k]!=null&&T(t,21,hy,{c:'#f7d774',w:700,x:COL[k],al:'center'});
-    h('الكمية','q');h('سعر الوحدة','p');h('الخصم','d');h('الخاضع للضريبة','t');h(`الضريبة ${v.vatRate}%`,'v');h('الإجمالي','s');
+    h('الكمية','q');h('سعر الوحدة','p');h('الخصم','d');h('الصافي','t');h(`الضريبة ${v.vatRate}%`,'v');h('الإجمالي','s');
     y+=58;
   }
   function newPage(first){
@@ -200,7 +200,7 @@ async function renderInvoice(v){
       T('الرقم الضريبي للبائع',21,y+38,{c:'#8a8573',x:col1});T(s.vatno,30,y+80,{w:700,x:col1,dir:'ltr',al:'right'});
       if(s.cr){T('السجل التجاري',21,y+38,{c:'#8a8573',x:col2});T(s.cr,28,y+80,{w:600,x:col2,dir:'ltr',al:'right'})}
       T('تاريخ الإصدار',21,y+38,{c:'#8a8573',x:col3});T(fdate(v.date)+'  '+ftime(v.date),26,y+80,{w:600,x:col3,dir:'ltr',al:'right'});
-      if(s.phone){T('جوال',21,y+116,{c:'#8a8573',x:col1})&&0;T(s.phone,24,y+140,{x:col1,dir:'ltr',al:'right',c:'#444'})}
+      if(s.phone){T(s.phone,24,y+146,{x:col1,dir:'ltr',al:'right',c:'#444'})}
       y+=176;
       // buyer
       rr(M,y,W-2*M,v.type==='std'?130:90,14,'#fff');x.strokeStyle='#e6e1d2';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(M,y,W-2*M,v.type==='std'?130:90,14):x.rect(M,y,W-2*M,v.type==='std'?130:90);x.stroke();
@@ -237,7 +237,7 @@ async function renderInvoice(v){
   const bw=520,bx=Lm,top0=y,cur$=SAR;
   const row=(lab,val,bold)=>{T(lab,bold?30:25,y+34,{x:bx+bw-16,c:bold?'#fff':'#444',w:bold?800:500});T(val,bold?34:26,y+36,{x:bx+16,al:'left',dir:'ltr',c:bold?'#f7d774':'#1a1a1a',w:bold?800:600})};
   const nrows=hasDisc?3:2;x.fillStyle='#f6f3ea';x.fillRect(bx,y,bw,nrows*54+6);
-  row('الإجمالي قبل الضريبة',fmt(c.gross)+' '+cur$);y+=54;
+  row('إجمالي البنود',fmt(c.gross)+' '+cur$);y+=54;
   if(hasDisc){row('إجمالي الخصم',fmt(c.disc)+' '+cur$);y+=54}
   row(`ضريبة القيمة المضافة ${v.vatRate}%`,fmt(c.vat)+' '+cur$);y+=60;
   rr(bx,y-2,bw,70,12,'#14120c');row('الإجمالي المستحق',fmt(c.total)+' '+cur$,true);y+=76;
@@ -254,7 +254,7 @@ async function renderInvoice(v){
   x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect(qx+k*qs,qy+r*qs,qs,qs);
   // QR scale up for scan reliability: redraw bigger copy next to caption
   T('رمز الاستجابة السريعة (QR)',22,qy+40,{c:'#444',w:700,x:qx+qsz+34,al:'left',dir:'rtl'});
-  T('وفق متطلبات هيئة الزكاة والضريبة والجمارك',20,qy+74,{c:'#8a8573',x:qx+qsz+34,al:'left'});
+  T('بصيغة TLV (المرحلة الأولى)',20,qy+74,{c:'#8a8573',x:qx+qsz+34,al:'left'});
   // terms
   if(tl.length){let ty=qy+30;T('الشروط',21,ty,{c:'#8a8573',w:700});tl.forEach(t=>{ty+=32;T(t,22,ty,{c:'#444'})})}
   y=qy+qsz+50;
